@@ -62,6 +62,11 @@ GIO_AVAILABLE_IN_2_30
 const char *     g_desktop_app_info_get_categories    (GDesktopAppInfo *info);
 GIO_AVAILABLE_IN_2_30
 const char * const *g_desktop_app_info_get_keywords   (GDesktopAppInfo *info);
+GIO_AVAILABLE_IN_2_92
+const char * const *g_desktop_app_info_get_intents    (GDesktopAppInfo *info);
+GIO_AVAILABLE_IN_2_92
+gboolean         g_desktop_app_info_has_intent        (GDesktopAppInfo *info,
+                                                       const char      *intent);
 GIO_AVAILABLE_IN_2_30
 gboolean         g_desktop_app_info_get_nodisplay     (GDesktopAppInfo *info);
 GIO_AVAILABLE_IN_2_30
@@ -110,7 +115,7 @@ gchar *                 g_desktop_app_info_get_action_name              (GDeskto
 
 #define G_TYPE_DESKTOP_APP_INFO_LOOKUP           (g_desktop_app_info_lookup_get_type ()) GIO_DEPRECATED_MACRO_IN_2_28
 #define G_DESKTOP_APP_INFO_LOOKUP(obj)           (G_TYPE_CHECK_INSTANCE_CAST ((obj), G_TYPE_DESKTOP_APP_INFO_LOOKUP, GDesktopAppInfoLookup)) GIO_DEPRECATED_MACRO_IN_2_28
-#define G_IS_DESKTOP_APP_INFO_LOOKUP(obj)	 (G_TYPE_CHECK_INSTANCE_TYPE ((obj), G_TYPE_DESKTOP_APP_INFO_LOOKUP)) GIO_DEPRECATED_MACRO_IN_2_28
+#define G_IS_DESKTOP_APP_INFO_LOOKUP(obj)        (G_TYPE_CHECK_INSTANCE_TYPE ((obj), G_TYPE_DESKTOP_APP_INFO_LOOKUP)) GIO_DEPRECATED_MACRO_IN_2_28
 #define G_DESKTOP_APP_INFO_LOOKUP_GET_IFACE(obj) (G_TYPE_INSTANCE_GET_INTERFACE ((obj), G_TYPE_DESKTOP_APP_INFO_LOOKUP, GDesktopAppInfoLookupIface)) GIO_DEPRECATED_MACRO_IN_2_28
 
 /**
@@ -161,39 +166,51 @@ GAppInfo *g_desktop_app_info_lookup_get_default_for_uri_scheme (GDesktopAppInfoL
  * for each, providing the process ID.
  */
 typedef void (*GDesktopAppLaunchCallback) (GDesktopAppInfo  *appinfo,
-					   GPid              pid,
-					   gpointer          user_data);
+                                           GPid              pid,
+                                           gpointer          user_data);
 
 GIO_AVAILABLE_IN_2_28
 gboolean    g_desktop_app_info_launch_uris_as_manager (GDesktopAppInfo            *appinfo,
-						       GList                      *uris,
-						       GAppLaunchContext          *launch_context,
-						       GSpawnFlags                 spawn_flags,
-						       GSpawnChildSetupFunc        user_setup,
-						       gpointer                    user_setup_data,
-						       GDesktopAppLaunchCallback   pid_callback,
-						       gpointer                    pid_callback_data,
-						       GError                    **error);
+                                                       GList                      *uris,
+                                                       GAppLaunchContext          *launch_context,
+                                                       GSpawnFlags                 spawn_flags,
+                                                       GSpawnChildSetupFunc        user_setup,
+                                                       gpointer                    user_setup_data,
+                                                       GDesktopAppLaunchCallback   pid_callback,
+                                                       gpointer                    pid_callback_data,
+                                                       GError                    **error);
 
 GIO_AVAILABLE_IN_2_58
 gboolean    g_desktop_app_info_launch_uris_as_manager_with_fds (GDesktopAppInfo            *appinfo,
-								GList                      *uris,
-								GAppLaunchContext          *launch_context,
-								GSpawnFlags                 spawn_flags,
-								GSpawnChildSetupFunc        user_setup,
-								gpointer                    user_setup_data,
-								GDesktopAppLaunchCallback   pid_callback,
-								gpointer                    pid_callback_data,
-								gint                        stdin_fd,
-								gint                        stdout_fd,
-								gint                        stderr_fd,
-								GError                    **error);
+                                                                GList                      *uris,
+                                                                GAppLaunchContext          *launch_context,
+                                                                GSpawnFlags                 spawn_flags,
+                                                                GSpawnChildSetupFunc        user_setup,
+                                                                gpointer                    user_setup_data,
+                                                                GDesktopAppLaunchCallback   pid_callback,
+                                                                gpointer                    pid_callback_data,
+                                                                gint                        stdin_fd,
+                                                                gint                        stdout_fd,
+                                                                gint                        stderr_fd,
+                                                                GError                    **error);
 
 GIO_AVAILABLE_IN_2_40
 gchar *** g_desktop_app_info_search (const gchar *search_string);
 
-GIO_AVAILABLE_IN_2_42
+GIO_DEPRECATED_IN_2_92_FOR (g_desktop_app_info_get_for_intent)
 GList *g_desktop_app_info_get_implementations (const gchar *interface);
+GIO_AVAILABLE_IN_2_92
+GAppInfo **g_desktop_app_info_get_for_intent (const char *interface,
+                                              const char *scope,
+                                              size_t     *out_n_results);
+GIO_AVAILABLE_IN_2_92
+GAppInfo *g_desktop_app_info_get_default_for_intent (const char *interface,
+                                                     const char *scope);
+GIO_AVAILABLE_IN_2_92
+gboolean g_desktop_app_info_set_as_default_for_intent (GDesktopAppInfo  *info,
+                                                       const char       *interface,
+                                                       const char       *scope,
+                                                       GError          **error);
 
 G_END_DECLS
 
