@@ -275,14 +275,14 @@ int vips__draw_flood_direct(VipsImage *image, VipsImage *test,
 int vips__draw_mask_direct(VipsImage *image, VipsImage *mask,
 	VipsPel *ink, int x, int y);
 
-typedef void (*VipsDrawPoint)(VipsImage *image,
+typedef void (*VipsDrawPoint)(VipsImage *image, VipsPel *ink,
 	int x, int y, void *client);
 typedef void (*VipsDrawScanline)(VipsImage *image,
 	int y, int x1, int x2, int quadrant, void *client);
 
-void vips__draw_line_direct(VipsImage *image, int x1, int y1, int x2, int y2,
-	VipsDrawPoint draw_point, void *client);
-void vips__draw_circle_direct(VipsImage *image, int cx, int cy, int r,
+int vips__draw_line_direct(VipsImage *image, VipsPel *ink,
+	int x1, int y1, int x2, int y2, VipsDrawPoint draw_point, void *client);
+int vips__draw_circle_direct(VipsImage *image, int cx, int cy, int r,
 	VipsDrawScanline draw_scanline, void *client);
 
 int vips__insert_paste_region(VipsRegion *out, VipsRegion *in, VipsRect *pos);
@@ -412,16 +412,6 @@ gint64 vips__seek_no_error(int fd, gint64 pos, int whence);
 
 int vips__ftruncate(int fd, gint64 pos);
 
-const char *vips__token_must(const char *buffer, VipsToken *token,
-	char *string, int size);
-const char *vips__token_need(const char *buffer, VipsToken need_token,
-	char *string, int size);
-const char *vips__token_segment(const char *p, VipsToken *token,
-	char *string, int size);
-const char *vips__token_segment_need(const char *p, VipsToken need_token,
-	char *string, int size);
-const char *vips__find_rightmost_brackets(const char *p);
-
 void vips__change_suffix(const char *name, char *out, int mx,
 	const char *new_suff, const char **olds, int nolds);
 
@@ -432,6 +422,27 @@ const char *vips__icc_dir(void);
 const char *vips__windows_prefix(void);
 
 char *vips__get_iso8601(void);
+
+gboolean vips__image_is_uhdr(VipsImage *image);
+
+/* TODO(kleisauke): VIPS_API is required by the heif and jxl modules.
+ */
+VIPS_API
+int vips__image_is_cicp(VipsImage *image);
+VIPS_API
+gboolean vips__image_is_cicp_hdr(VipsImage *image);
+VIPS_API
+int vips__image_get_cicp(VipsImage *image,
+	int *cicp_primaries, int *cicp_transfer, int *cicp_matrix, int *cicp_range);
+void vips__image_remove_cicp(VipsImage *image);
+
+/* TODO(kleisauke): VIPS_API is required by the heif and jxl modules.
+ */
+VIPS_API
+gboolean vips__image_is_clli(VipsImage *image);
+VIPS_API
+int vips__image_get_clli(VipsImage *image, int *cicp_max, int *cicp_average);
+void vips__image_remove_clli(VipsImage *image);
 
 #ifdef __cplusplus
 }
